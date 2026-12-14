@@ -1,20 +1,25 @@
 services:
   postgres:
     image: postgres:15
-    ports: ["5432:5432"]
+    user: root
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_HOST_AUTH_METHOD: trust   # INSEGURO
+      POSTGRES_PASSWORD: AdminPg#2025Seguro
       POSTGRES_DB: postgres
     volumes:
       - ./init_postgres.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./tls:/tls-src:ro
+      - ./pg-init-tls.sh:/pg-init-tls.sh:ro
+    entrypoint: ["sh", "/pg-init-tls.sh"]
 
   mysql:
     image: mysql:8
-    ports: ["3306:3306"]
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"  # INSEGURO
+      MYSQL_ROOT_PASSWORD: AdminMy#2025Seguro
       MYSQL_DATABASE: tienda
     volumes:
       - ./init_mysql.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command: >
+      --general-log=1 --general-log-file=/var/lib/mysql/general.log
+      --slow-query-log=1 --slow-query-log-file=/var/lib/mysql/slow.log
+      --long-query-time=1
